@@ -74,6 +74,7 @@ export default function Home() {
         locating={locating}
         themePref={pref}
         onSearch={(city) => setQuery({ type: "city", city })}
+        onSelect={(c) => setQuery({ type: "coords", lat: c.lat, lon: c.lon, label: { city: c.name, country: c.country } })}
         onLocate={locate}
         onCycleTheme={cyclePref}
       />

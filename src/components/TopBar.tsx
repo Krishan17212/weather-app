@@ -1,10 +1,11 @@
 "use client";
 
 import { AnimatePresence, motion } from "motion/react";
-import { useState, type FormEvent } from "react";
-import { LuLocateFixed, LuMoon, LuSearch, LuSun, LuSunMoon } from "react-icons/lu";
+import { LuLocateFixed, LuMoon, LuSun, LuSunMoon } from "react-icons/lu";
 import { cn } from "@/lib/format";
 import type { ThemePref } from "@/lib/useWeatherTheme";
+import type { CitySuggestion } from "@/lib/weather";
+import CitySearch from "./CitySearch";
 import Logo from "./icons/Logo";
 import { chipSurface, glassSurface } from "./ui/Glass";
 
@@ -20,19 +21,13 @@ interface TopBarProps {
   locating: boolean;
   themePref: ThemePref;
   onSearch: (city: string) => void;
+  onSelect: (city: CitySuggestion) => void;
   onLocate: () => void;
   onCycleTheme: () => void;
 }
 
-export default function TopBar({ locating, themePref, onSearch, onLocate, onCycleTheme }: TopBarProps) {
-  const [text, setText] = useState("");
+export default function TopBar({ locating, themePref, onSearch, onSelect, onLocate, onCycleTheme }: TopBarProps) {
   const theme = THEME_UI[themePref];
-
-  const submit = (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    const city = text.trim();
-    if (city) onSearch(city);
-  };
 
   return (
     <header className="sticky top-0 z-20 mx-auto max-w-[1240px] px-3.5 pb-3 pt-4 sm:px-6">
@@ -49,32 +44,7 @@ export default function TopBar({ locating, themePref, onSearch, onLocate, onCycl
           </span>
         </div>
 
-        <form
-          onSubmit={submit}
-          role="search"
-          className={cn("ml-auto flex min-w-0 max-w-[440px] flex-1 items-center gap-2 rounded-full py-1 pl-3.5 pr-1 sm:pl-4", chipSurface)}
-        >
-          <LuSearch className="hidden h-[18px] w-[18px] flex-none text-muted sm:block" aria-hidden />
-          <input
-            type="text"
-            size={1}
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-            placeholder="Search city…"
-            aria-label="Search city"
-            autoComplete="off"
-            className="min-w-0 flex-1 border-0 bg-transparent py-2 text-[15px] outline-none placeholder:text-muted"
-          />
-          <motion.button
-            type="submit"
-            aria-label="Search"
-            {...press}
-            className="grid place-items-center rounded-full bg-accent p-[9px] text-sm font-semibold text-on-accent transition-colors duration-500 sm:px-4 sm:py-2"
-          >
-            <span className="hidden sm:inline">Search</span>
-            <LuSearch className="h-4 w-4 sm:hidden" strokeWidth={2.6} aria-hidden />
-          </motion.button>
-        </form>
+        <CitySearch onSearch={onSearch} onSelect={onSelect} />
 
         <motion.button
           type="button"

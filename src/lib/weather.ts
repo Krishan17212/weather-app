@@ -50,7 +50,18 @@ interface ForecastResponse {
 /* What the UI works with                                              */
 /* ------------------------------------------------------------------ */
 
-export type WeatherQuery = { type: "city"; city: string } | { type: "coords"; lat: number; lon: number };
+export type WeatherQuery =
+  | { type: "city"; city: string }
+  /** `label` keeps the name the user picked; reverse lookups by coordinates can return a nearby district instead. */
+  | { type: "coords"; lat: number; lon: number; label?: { city: string; country: string } };
+
+export interface CitySuggestion {
+  name: string;
+  state?: string;
+  country: string;
+  lat: number;
+  lon: number;
+}
 
 export interface HourPoint {
   dt: number;
@@ -133,7 +144,8 @@ export async function fetchWeather(query: WeatherQuery): Promise<WeatherData> {
       axios.get<CurrentResponse>(`${API}/weather`, { params: params(query) }),
       axios.get<ForecastResponse>(`${API}/forecast`, { params: params(query) }),
     ]);
-    return toWeatherData(current.data, forecast.data);
+    const data = toWeatherData(current.data, forecast.data);
+    return query.type === "coords" && query.label ? { ...data, ...query.label } : data;
   } catch (err) {
     if (isAxiosError(err)) {
       const status = err.response?.status;
@@ -240,4 +252,29 @@ function toWeatherData(cur: CurrentResponse, fc: ForecastResponse): WeatherData 
     rain,
     nextRain: rain.find((r) => r.dt > cur.dt && r.pop >= 30) ?? null,
   };
+}
+
+interface GeoResult {
+  name: string;
+  lat: number;
+  lon: number;
+  country: string;
+  state?: string;
+}
+
+/** City suggestions from OpenWeather's geocoding API (max 5, duplicates removed). */
+export async function searchCities(q: string, signal?: AbortSignal): Promise<CitySuggestion[]> {
+  const { data } = await axios.get<GeoResult[]>("https://api.openweathermap.org/geo/1.0/direct", {
+    params: { q, limit: 5, appid: process.env.NEXT_PUBLIC_WEATHER_API_KEY },
+    signal,
+  });
+  const seen = new Set<string>();
+  return data
+    .filter((c) => {
+      const key = `${c.name}|${c.state ?? ""}|${c.country}`;
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    })
+    .map(({ name, state, country, lat, lon }) => ({ name, state, country, lat, lon }));
 }
