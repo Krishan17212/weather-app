@@ -7,7 +7,7 @@ import "./globals.css";
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 
 export const metadata: Metadata = {
-  title: "Weather",
+  title: "WeatherLens",
   description: "Current weather, the next 24 hours and a 5-day forecast for any city.",
 };
 

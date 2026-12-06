@@ -71,7 +71,6 @@ export default function Home() {
       <SvgDefs />
       <SkyBackground scene={scene} dim={dim} lift={lift} />
       <TopBar
-        icon={shown?.current.icon ?? "cloudy"}
         locating={locating}
         themePref={pref}
         onSearch={(city) => setQuery({ type: "city", city })}

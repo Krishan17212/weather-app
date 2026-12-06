@@ -4,9 +4,8 @@ import { AnimatePresence, motion } from "motion/react";
 import { useState, type FormEvent } from "react";
 import { LuLocateFixed, LuMoon, LuSearch, LuSun, LuSunMoon } from "react-icons/lu";
 import { cn } from "@/lib/format";
-import type { IconName } from "@/lib/scene";
 import type { ThemePref } from "@/lib/useWeatherTheme";
-import WeatherIcon from "./icons/WeatherIcon";
+import Logo from "./icons/Logo";
 import { chipSurface, glassSurface } from "./ui/Glass";
 
 const THEME_UI: Record<ThemePref, { icon: JSX.Element; label: string }> = {
@@ -18,7 +17,6 @@ const THEME_UI: Record<ThemePref, { icon: JSX.Element; label: string }> = {
 const press = { whileHover: { scale: 1.08 }, whileTap: { scale: 0.92 }, transition: { type: "spring", stiffness: 400, damping: 17 } } as const;
 
 interface TopBarProps {
-  icon: IconName;
   locating: boolean;
   themePref: ThemePref;
   onSearch: (city: string) => void;
@@ -26,7 +24,7 @@ interface TopBarProps {
   onCycleTheme: () => void;
 }
 
-export default function TopBar({ icon, locating, themePref, onSearch, onLocate, onCycleTheme }: TopBarProps) {
+export default function TopBar({ locating, themePref, onSearch, onLocate, onCycleTheme }: TopBarProps) {
   const [text, setText] = useState("");
   const theme = THEME_UI[themePref];
 
@@ -45,8 +43,10 @@ export default function TopBar({ icon, locating, themePref, onSearch, onLocate, 
         className={cn("flex items-center gap-1.5 rounded-full py-1.5 pl-3 pr-1.5 sm:gap-3 sm:py-2 sm:pl-4 sm:pr-2", glassSurface)}
       >
         <div className="flex items-center gap-2.5 whitespace-nowrap text-[19px] font-bold tracking-tight">
-          <WeatherIcon name={icon} className="h-[34px] w-[34px]" decorative />
-          <span className="hidden sm:inline">Weather</span>
+          <Logo className="h-[34px] w-[34px]" />
+          <span className="hidden sm:inline">
+            Weather<span className="text-accent transition-colors duration-500">Lens</span>
+          </span>
         </div>
 
         <form
