@@ -2,22 +2,65 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Glass in light mode: white frosted, dark text */
 :root {
-  --foreground-rgb: 0, 0, 0;
-  --background-start-rgb: 214, 219, 220;
-  --background-end-rgb: 255, 255, 255;
+  --text: #0f172a;
+  --muted: #3f4a5c;
+  --card-bg: rgba(255, 255, 255, 0.42);
+  --card-border: rgba(255, 255, 255, 0.62);
+  --card-shadow: 0 8px 32px rgba(15, 23, 42, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  --chip-bg: rgba(255, 255, 255, 0.45);
+  --chip-border: rgba(255, 255, 255, 0.7);
+  --track: rgba(15, 23, 42, 0.12);
+  --divider: rgba(15, 23, 42, 0.08);
+  --accent: var(--a-l);
+  --on-accent: #fff;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --foreground-rgb: 255, 255, 255;
-    --background-start-rgb: 0, 0, 0;
-    --background-end-rgb: 0, 0, 0;
+/* Glass in dark mode: deep smoked glass, white text */
+.dark {
+  --text: #f8fafc;
+  --muted: rgba(226, 232, 240, 0.78);
+  --card-bg: rgba(4, 7, 16, 0.58);
+  --card-border: rgba(255, 255, 255, 0.09);
+  --card-shadow: 0 10px 40px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  --chip-bg: rgba(255, 255, 255, 0.05);
+  --chip-border: rgba(255, 255, 255, 0.09);
+  --track: rgba(255, 255, 255, 0.12);
+  --divider: rgba(255, 255, 255, 0.07);
+  --accent: var(--a-d);
+  --on-accent: #0b1220;
+}
+
+/* Accent colour follows the weather */
+:root,
+[data-scene="cloudy"] { --a-l: #334155; --a-d: #cbd5e1; }
+[data-scene="clear-day"] { --a-l: #0369a1; --a-d: #7dd3fc; }
+[data-scene="clear-night"] { --a-l: #4f46e5; --a-d: #a5b4fc; }
+[data-scene="rain"] { --a-l: #0369a1; --a-d: #67e8f9; }
+[data-scene="thunder"] { --a-l: #a16207; --a-d: #fde047; }
+[data-scene="snow"] { --a-l: #0369a1; --a-d: #bae6fd; }
+[data-scene="haze"] { --a-l: #b45309; --a-d: #fcd34d; }
+
+@layer base {
+  html {
+    background: #0b1220;
+  }
+  body {
+    @apply min-h-screen font-sans text-fg antialiased;
+    transition: color 0.6s ease;
+  }
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+    border-radius: 10px;
   }
 }
 
-.container {
-  max-width: 1280px;
-  padding: 0 20px;
-  margin: 0 auto;
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+  }
 }
