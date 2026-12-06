@@ -35,6 +35,10 @@ interface ForecastItem {
   dt: number;
   main: { temp: number; temp_min: number; temp_max: number };
   weather: OwmCondition[];
+  /** Probability of precipitation, 0–1 */
+  pop?: number;
+  rain?: { "3h"?: number };
+  snow?: { "3h"?: number };
 }
 
 interface ForecastResponse {
@@ -53,6 +57,20 @@ export interface HourPoint {
   label: string;
   temp: number;
   icon: IconName;
+  /** Chance of rain, 0–100 */
+  pop: number;
+}
+
+export interface RainPoint {
+  dt: number;
+  /** e.g. "Tue 3 PM" */
+  label: string;
+  /** e.g. "Tue" */
+  dayLabel: string;
+  /** Chance of rain, 0–100 */
+  pop: number;
+  /** Rain + snow over the 3 hours, mm */
+  mm: number;
 }
 
 export interface DaySummary {
@@ -87,6 +105,9 @@ export interface WeatherData {
   today: { min: number; max: number };
   hourly: HourPoint[];
   daily: DaySummary[];
+  rain: RainPoint[];
+  /** First step with at least a 30% chance of rain, if any. */
+  nextRain: RainPoint | null;
 }
 
 export class WeatherError extends Error {
@@ -135,16 +156,27 @@ function toWeatherData(cur: CurrentResponse, fc: ForecastResponse): WeatherData 
   const nowIcon = iconFromCode(code);
 
   // Next 24h: the current reading, then the next seven 3-hour steps.
-  const upcoming = fc.list.filter((item) => item.dt > cur.dt).slice(0, 7);
+  const popOf = (item?: ForecastItem) => Math.round((item?.pop ?? 0) * 100);
+  const future = fc.list.filter((item) => item.dt > cur.dt);
+  const upcoming = future.slice(0, 7);
   const hourly: HourPoint[] = [
-    { dt: cur.dt, label: "Now", temp: cur.main.temp, icon: nowIcon },
+    { dt: cur.dt, label: "Now", temp: cur.main.temp, icon: nowIcon, pop: popOf(future[0]) },
     ...upcoming.map((item) => ({
       dt: item.dt,
       label: cityTime(item.dt, tz).format("h A"),
       temp: item.main.temp,
       icon: iconFromCode(item.weather[0]?.icon ?? "03d"),
+      pop: popOf(item),
     })),
   ];
+
+  const rain: RainPoint[] = fc.list.map((item) => ({
+    dt: item.dt,
+    label: cityTime(item.dt, tz).format("ddd h A"),
+    dayLabel: cityTime(item.dt, tz).format("ddd"),
+    pop: popOf(item),
+    mm: Math.round(((item.rain?.["3h"] ?? 0) + (item.snow?.["3h"] ?? 0)) * 10) / 10,
+  }));
 
   // Group 3-hour steps by the city's local date.
   const todayKey = cityTime(cur.dt, tz).format("YYYY-MM-DD");
@@ -205,5 +237,7 @@ function toWeatherData(cur: CurrentResponse, fc: ForecastResponse): WeatherData 
     today: { min: daily[0].min, max: daily[0].max },
     hourly,
     daily,
+    rain,
+    nextRain: rain.find((r) => r.dt > cur.dt && r.pop >= 30) ?? null,
   };
 }

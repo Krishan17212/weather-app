@@ -7,6 +7,7 @@ import CurrentWeather from "@/components/CurrentWeather";
 import DailyForecast from "@/components/DailyForecast";
 import Highlights from "@/components/Highlights";
 import HourlyForecast from "@/components/HourlyForecast";
+import RainForecast from "@/components/RainForecast";
 import SvgDefs from "@/components/icons/SvgDefs";
 import SkyBackground from "@/components/sky/SkyBackground";
 import { ErrorState, LoadingState, Notice } from "@/components/StatusViews";
@@ -94,6 +95,7 @@ export default function Home() {
             <HourlyForecast hours={shown.hourly} id={`${shown.city}-${shown.updatedLabel}`} />
             <Highlights data={shown} />
             <DailyForecast days={shown.daily} />
+            <RainForecast data={shown} />
           </motion.div>
         ) : isPending ? (
           <LoadingState />
