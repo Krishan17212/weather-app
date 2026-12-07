@@ -3,9 +3,24 @@ import utc from "dayjs/plugin/utc";
 
 dayjs.extend(utc);
 
+export type Unit = "c" | "f";
+
+export function cToF(celsius: number): number {
+  return (celsius * 9) / 5 + 32;
+}
+
+export function fToC(fahrenheit: number): number {
+  return ((fahrenheit - 32) * 5) / 9;
+}
+
+/** API temps are always celsius, this converts them for the picked unit. */
+export function toUnit(celsius: number, unit: Unit): number {
+  return unit === "f" ? cToF(celsius) : celsius;
+}
+
 /** Rounded temperature with a real minus sign (U+2212), e.g. "−3". */
-export function formatTemp(celsius: number): string {
-  const n = Math.round(celsius);
+export function formatTemp(celsius: number, unit: Unit = "c"): string {
+  const n = Math.round(toUnit(celsius, unit));
   return String(n === 0 ? 0 : n).replace("-", "−");
 }
 
