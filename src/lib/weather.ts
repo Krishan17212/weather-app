@@ -260,8 +260,8 @@ interface GeoResult {
 
 /** City suggestions from OpenWeather's geocoding API (max 5, duplicates removed). */
 export async function searchCities(q: string, signal?: AbortSignal): Promise<CitySuggestion[]> {
-  const { data } = await axios.get<GeoResult[]>("https://api.openweathermap.org/geo/1.0/direct", {
-    params: { q, limit: 5, appid: process.env.NEXT_PUBLIC_WEATHER_API_KEY },
+  const { data } = await axios.get<GeoResult[]>("/api/cities", {
+    params: { q },
     signal,
   });
   const seen = new Set<string>();
