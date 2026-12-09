@@ -2,11 +2,13 @@
 
 import { motion } from "motion/react";
 import { formatTemp } from "@/lib/format";
+import { useUnit } from "@/lib/useUnit";
 import type { DaySummary } from "@/lib/weather";
 import WeatherIcon from "./icons/WeatherIcon";
 import { CardHeader, Glass } from "./ui/Glass";
 
 export default function DailyForecast({ days }: { days: DaySummary[] }) {
+  const { unit } = useUnit();
   // One shared scale so the bars compare across days.
   const lo = Math.min(...days.map((d) => d.min));
   const hi = Math.max(...days.map((d) => d.max));
@@ -30,7 +32,7 @@ export default function DailyForecast({ days }: { days: DaySummary[] }) {
             </div>
             <WeatherIcon name={d.icon} className="h-[42px] w-[42px]" />
             <div className="grid grid-cols-[34px_minmax(0,1fr)_34px] items-center gap-2.5 text-[15px] tabular-nums">
-              <span className="text-right text-muted">{formatTemp(d.min)}°</span>
+              <span className="text-right text-muted">{formatTemp(d.min, unit)}°</span>
               <div className="relative h-1.5 rounded-full bg-track">
                 <motion.i
                   className="absolute bottom-0 top-0 rounded-full bg-gradient-to-r from-blue-400 via-yellow-400 to-orange-400"
@@ -47,7 +49,7 @@ export default function DailyForecast({ days }: { days: DaySummary[] }) {
                   />
                 )}
               </div>
-              <span className="font-semibold">{formatTemp(d.max)}°</span>
+              <span className="font-semibold">{formatTemp(d.max, unit)}°</span>
             </div>
           </motion.li>
         ))}

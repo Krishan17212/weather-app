@@ -3,6 +3,7 @@
 import { AnimatePresence, motion } from "motion/react";
 import { LuMapPin } from "react-icons/lu";
 import { cn, formatTemp } from "@/lib/format";
+import { useUnit } from "@/lib/useUnit";
 import type { WeatherData } from "@/lib/weather";
 import WeatherIcon from "./icons/WeatherIcon";
 import { Glass, chipSurface } from "./ui/Glass";
@@ -16,6 +17,7 @@ const swap = {
 
 export default function CurrentWeather({ data }: { data: WeatherData }) {
   const { current, today } = data;
+  const { unit } = useUnit();
   const pill = cn("inline-flex gap-1.5 rounded-full px-3 py-[7px] text-[13px] tabular-nums", chipSurface);
 
   return (
@@ -39,11 +41,11 @@ export default function CurrentWeather({ data }: { data: WeatherData }) {
       <div className="my-2.5 flex items-center justify-between gap-2">
         <AnimatePresence mode="popLayout" initial={false}>
           <motion.div
-            key={`${data.city}-${Math.round(current.temp)}`}
+            key={`${data.city}-${unit}-${Math.round(current.temp)}`}
             {...swap}
             className="text-[clamp(84px,10vw,130px)] font-light leading-[.9] tracking-[-0.06em] tabular-nums"
           >
-            {formatTemp(current.temp)}
+            {formatTemp(current.temp, unit)}
             <sup className="relative top-[.12em] align-top text-[.45em]">°</sup>
           </motion.div>
         </AnimatePresence>
@@ -64,11 +66,11 @@ export default function CurrentWeather({ data }: { data: WeatherData }) {
         <p className="text-[21px] font-semibold capitalize tracking-tight">{current.description}</p>
         <div className="mt-3 flex flex-wrap gap-2">
           <span className={pill}>
-            <span className="text-muted">Feels like</span> <b className="font-semibold">{formatTemp(current.feelsLike)}°</b>
+            <span className="text-muted">Feels like</span> <b className="font-semibold">{formatTemp(current.feelsLike, unit)}°</b>
           </span>
           <span className={pill}>
-            <span className="text-muted">H</span> <b className="font-semibold">{formatTemp(today.max)}°</b>
-            <span className="text-muted">L</span> <b className="font-semibold">{formatTemp(today.min)}°</b>
+            <span className="text-muted">H</span> <b className="font-semibold">{formatTemp(today.max, unit)}°</b>
+            <span className="text-muted">L</span> <b className="font-semibold">{formatTemp(today.min, unit)}°</b>
           </span>
         </div>
       </div>
