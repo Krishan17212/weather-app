@@ -3,6 +3,7 @@
 import { useReducedMotion } from "motion/react";
 import { Area, AreaChart, LabelList, ResponsiveContainer, Tooltip, XAxis, YAxis, type TooltipContentProps } from "recharts";
 import { formatTemp } from "@/lib/format";
+import { useUnit } from "@/lib/useUnit";
 import type { HourPoint } from "@/lib/weather";
 import type { NameType, ValueType } from "recharts/types/component/DefaultTooltipContent";
 import ChartTooltip from "./ChartTooltip";
@@ -10,12 +11,13 @@ import ChartTooltip from "./ChartTooltip";
 type Row = HourPoint & { i: number };
 
 function HourTip({ active, payload }: TooltipContentProps<ValueType, NameType>) {
+  const { unit } = useUnit();
   const row = payload?.[0]?.payload as Row | undefined;
   if (!active || !row) return null;
   return (
     <ChartTooltip title={row.label}>
       <span>
-        <b className="font-semibold text-fg">{formatTemp(row.temp)}°</b> · {row.pop}% rain
+        <b className="font-semibold text-fg">{formatTemp(row.temp, unit)}°</b> · {row.pop}% rain
       </span>
     </ChartTooltip>
   );
@@ -47,6 +49,7 @@ function TempDot({ cx, cy, index }: DotArgs) {
 
 export default function HourlyTempChart({ hours }: { hours: HourPoint[] }) {
   const reduced = useReducedMotion();
+  const { unit } = useUnit();
   const data: Row[] = hours.map((h, i) => ({ ...h, i }));
   const temps = hours.map((h) => h.temp);
   const min = Math.min(...temps);
@@ -87,7 +90,7 @@ export default function HourlyTempChart({ hours }: { hours: HourPoint[] }) {
             dataKey="temp"
             position="top"
             offset={14}
-            formatter={(v) => `${formatTemp(Number(v))}°`}
+            formatter={(v) => `${formatTemp(Number(v), unit)}°`}
             fill="var(--text)"
             fontSize={13}
             fontWeight={600}
