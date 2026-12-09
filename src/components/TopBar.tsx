@@ -3,6 +3,7 @@
 import { AnimatePresence, motion } from "motion/react";
 import { LuLocateFixed, LuMoon, LuSun, LuSunMoon } from "react-icons/lu";
 import { cn } from "@/lib/format";
+import { useUnit } from "@/lib/useUnit";
 import type { ThemePref } from "@/lib/useWeatherTheme";
 import type { CitySuggestion } from "@/lib/weather";
 import CitySearch from "./CitySearch";
@@ -28,6 +29,7 @@ interface TopBarProps {
 
 export default function TopBar({ locating, themePref, onSearch, onSelect, onLocate, onCycleTheme }: TopBarProps) {
   const theme = THEME_UI[themePref];
+  const { unit, toggleUnit } = useUnit();
 
   return (
     <header className="sticky top-0 z-20 mx-auto max-w-[1240px] px-3.5 pb-3 pt-4 sm:px-6">
@@ -62,6 +64,17 @@ export default function TopBar({ locating, themePref, onSearch, onSelect, onLoca
           >
             <LuLocateFixed />
           </motion.span>
+        </motion.button>
+
+        <motion.button
+          type="button"
+          onClick={toggleUnit}
+          aria-label={unit === "c" ? "Units: Celsius. Switch to Fahrenheit" : "Units: Fahrenheit. Switch to Celsius"}
+          title={unit === "c" ? "Switch to °F" : "Switch to °C"}
+          {...press}
+          className={cn("grid h-10 w-10 flex-none place-items-center rounded-full text-sm font-bold sm:h-11 sm:w-11", chipSurface)}
+        >
+          °{unit.toUpperCase()}
         </motion.button>
 
         <motion.button
