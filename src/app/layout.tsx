@@ -9,6 +9,16 @@ const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 export const metadata: Metadata = {
   title: "WeatherLens",
   description: "Current weather, the next 24 hours and a 5-day forecast for any city.",
+  openGraph: {
+    title: "WeatherLens",
+    description: "Current weather, the next 24 hours and a 5-day forecast for any city.",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "WeatherLens",
+    description: "Current weather, the next 24 hours and a 5-day forecast for any city.",
+  },
 };
 
 export const viewport: Viewport = {
