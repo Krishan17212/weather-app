@@ -131,20 +131,16 @@ export class WeatherError extends Error {
   }
 }
 
-const API = "https://api.openweathermap.org/data/2.5";
-
 function params(query: WeatherQuery) {
-  const base = { appid: process.env.NEXT_PUBLIC_WEATHER_API_KEY, units: "metric" };
-  return query.type === "city" ? { ...base, q: query.city } : { ...base, lat: query.lat, lon: query.lon };
+  return query.type === "city" ? { q: query.city } : { lat: query.lat, lon: query.lon };
 }
 
 export async function fetchWeather(query: WeatherQuery): Promise<WeatherData> {
   try {
-    const [current, forecast] = await Promise.all([
-      axios.get<CurrentResponse>(`${API}/weather`, { params: params(query) }),
-      axios.get<ForecastResponse>(`${API}/forecast`, { params: params(query) }),
-    ]);
-    const data = toWeatherData(current.data, forecast.data);
+    const { data: res } = await axios.get<{ current: CurrentResponse; forecast: ForecastResponse }>("/api/weather", {
+      params: params(query),
+    });
+    const data = toWeatherData(res.current, res.forecast);
     return query.type === "coords" && query.label ? { ...data, ...query.label } : data;
   } catch (err) {
     if (isAxiosError(err)) {
